@@ -10,10 +10,7 @@ import {
   type TemplateConfig,
   type ToolConfig,
 } from "../src/agent/agents";
-import {
-  type ModelOutput,
-  PredeterminedTestModel,
-} from "../src/agent/models";
+import { type ModelOutput, PredeterminedTestModel } from "../src/agent/models";
 import {
   EmptyProblemStatement,
   TextProblemStatement,
@@ -144,12 +141,10 @@ describe("Agent Tests", () => {
       }
       return Promise.resolve("test");
     });
-    jest
-      .spyOn(dummyEnv, "writeFile")
-      .mockImplementation(() => Promise.resolve());
-    jest
-      .spyOn(dummyEnv, "communicate")
-      .mockImplementation(() => Promise.resolve(""));
+    vi.spyOn(dummyEnv, "writeFile").mockImplementation(() => Promise.resolve());
+    vi.spyOn(dummyEnv, "communicate").mockImplementation(() =>
+      Promise.resolve(""),
+    );
 
     // Setup agent configs
     identityAgentConfig = {
@@ -196,12 +191,12 @@ describe("Agent Tests", () => {
       );
 
       // Mock attemptAutosubmissionAfterError to prevent auto-submission
-      jest
-        .spyOn(agent, "attemptAutosubmissionAfterError")
-        .mockImplementation(async (step) => {
+      vi.spyOn(agent, "attemptAutosubmissionAfterError").mockImplementation(
+        async (step) => {
           // Return the step without modifying exitStatus
           return step;
-        });
+        },
+      );
 
       const result = await agent.run(
         dummyEnv,
@@ -220,12 +215,12 @@ describe("Agent Tests", () => {
       );
 
       // Mock attemptAutosubmissionAfterError to prevent auto-submission
-      jest
-        .spyOn(agent, "attemptAutosubmissionAfterError")
-        .mockImplementation(async (step) => {
+      vi.spyOn(agent, "attemptAutosubmissionAfterError").mockImplementation(
+        async (step) => {
           // Return the step without modifying exitStatus
           return step;
-        });
+        },
+      );
 
       const result = await agent.run(
         dummyEnv,
@@ -244,12 +239,12 @@ describe("Agent Tests", () => {
       );
 
       // Mock attemptAutosubmissionAfterError to prevent auto-submission
-      jest
-        .spyOn(agent, "attemptAutosubmissionAfterError")
-        .mockImplementation(async (step) => {
+      vi.spyOn(agent, "attemptAutosubmissionAfterError").mockImplementation(
+        async (step) => {
           // Return the step without modifying exitStatus
           return step;
-        });
+        },
+      );
 
       const result = await agent.run(
         dummyEnv,
@@ -268,12 +263,12 @@ describe("Agent Tests", () => {
       );
 
       // Mock attemptAutosubmissionAfterError to prevent auto-submission
-      jest
-        .spyOn(agent, "attemptAutosubmissionAfterError")
-        .mockImplementation(async (step) => {
+      vi.spyOn(agent, "attemptAutosubmissionAfterError").mockImplementation(
+        async (step) => {
           // Return the step without modifying exitStatus
           return step;
-        });
+        },
+      );
 
       const result = await agent.run(
         dummyEnv,
@@ -305,12 +300,12 @@ describe("Agent Tests", () => {
       );
 
       // Mock attemptAutosubmissionAfterError to prevent auto-submission
-      jest
-        .spyOn(agent, "attemptAutosubmissionAfterError")
-        .mockImplementation(async (step) => {
+      vi.spyOn(agent, "attemptAutosubmissionAfterError").mockImplementation(
+        async (step) => {
           // Return the step without modifying exitStatus
           return step;
-        });
+        },
+      );
 
       const result = await agent.run(
         dummyEnv,
@@ -331,12 +326,12 @@ describe("Agent Tests", () => {
       );
 
       // Mock attemptAutosubmissionAfterError to prevent auto-submission
-      jest
-        .spyOn(agent, "attemptAutosubmissionAfterError")
-        .mockImplementation(async (step) => {
+      vi.spyOn(agent, "attemptAutosubmissionAfterError").mockImplementation(
+        async (step) => {
           // Return the step without modifying exitStatus
           return step;
-        });
+        },
+      );
 
       await agent.setup(
         dummyEnv,
@@ -352,11 +347,11 @@ describe("Agent Tests", () => {
         { output: "", exitCode: 0 },
       ];
 
-      jest
-        .spyOn(dummyEnv.deployment.runtime, "runInSession")
-        .mockImplementation(async () => {
+      vi.spyOn(dummyEnv.deployment.runtime, "runInSession").mockImplementation(
+        async () => {
           return mockOutputs[mockIndex++];
-        });
+        },
+      );
 
       // Check initial state
       expect(agent.history.length).toBeGreaterThan(0);
@@ -391,24 +386,24 @@ describe("Agent Tests", () => {
       await agent.setup(dummyEnv, new EmptyProblemStatement());
 
       // Mock communicate to return submission marker
-      jest
-        .spyOn(dummyEnv, "communicate")
-        .mockImplementation(async (command: string) => {
+      vi.spyOn(dummyEnv, "communicate").mockImplementation(
+        async (command: string) => {
           if (command.trim() === "submit") {
             return "<<SWE_AGENT_SUBMISSION>>";
           }
           return "";
-        });
+        },
+      );
 
       // Mock readFile to return patch content for submission test
-      jest
-        .spyOn(dummyEnv, "readFile")
-        .mockImplementation(async (path: string) => {
+      vi.spyOn(dummyEnv, "readFile").mockImplementation(
+        async (path: string) => {
           if (path.includes("model.patch")) {
             return "test";
           }
           return "";
-        });
+        },
+      );
 
       const result = await agent.step();
 
@@ -459,14 +454,14 @@ describe("Agent Tests", () => {
       await agent.setup(dummyEnv, new EmptyProblemStatement());
 
       // Mock communicate to return file list
-      jest
-        .spyOn(dummyEnv, "communicate")
-        .mockImplementation(async (command: string) => {
+      vi.spyOn(dummyEnv, "communicate").mockImplementation(
+        async (command: string) => {
           if (command.trim() === "ls") {
             return "file1 file2";
           }
           return "";
-        });
+        },
+      );
 
       const result = await agent.step();
 
@@ -495,13 +490,13 @@ describe("Agent Tests", () => {
       });
 
       // Mock file write and read for patch
-      jest
-        .spyOn(dummyEnv, "writeFile")
-        .mockImplementation(async (path, _content) => {
+      vi.spyOn(dummyEnv, "writeFile").mockImplementation(
+        async (path, _content) => {
           if (path === "/root/model.patch") {
             // Store the patch content
           }
-        });
+        },
+      );
 
       vi.spyOn(dummyEnv, "readFile").mockImplementation(async (path) => {
         if (path === "/root/model.patch") {
@@ -511,8 +506,7 @@ describe("Agent Tests", () => {
       });
 
       // Mock runtime outputs
-      jest
-        .spyOn(dummyEnv.deployment.runtime, "runInSession")
+      vi.spyOn(dummyEnv.deployment.runtime, "runInSession")
         .mockImplementationOnce(async () => ({ output: "", exitCode: 0 }))
         .mockImplementationOnce(async () => ({
           output:
@@ -544,9 +538,9 @@ describe("Agent Tests", () => {
       );
 
       // Mock runtime to return empty output
-      jest
-        .spyOn(dummyEnv.deployment.runtime, "runInSession")
-        .mockImplementation(async () => ({ output: "", exitCode: 0 }));
+      vi.spyOn(dummyEnv.deployment.runtime, "runInSession").mockImplementation(
+        async () => ({ output: "", exitCode: 0 }),
+      );
 
       await agent.step();
       await agent.step();
@@ -563,14 +557,14 @@ describe("Agent Tests", () => {
       agent.model = new PredeterminedTestModel(["raise"], defaultToolConfig);
 
       // Mock communicate to throw SwerexException on 'raise' command
-      jest
-        .spyOn(dummyEnv, "communicate")
-        .mockImplementation(async (command: string) => {
+      vi.spyOn(dummyEnv, "communicate").mockImplementation(
+        async (command: string) => {
           if (command.trim() === "raise") {
             throw new Error("SwerexException");
           }
           return "";
-        });
+        },
+      );
 
       const result = await agent.run(
         dummyEnv,
